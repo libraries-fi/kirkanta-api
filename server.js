@@ -8,9 +8,19 @@ const { stringToTerms } = require('./lib/filters');
 
 app.set('env', config.debug ? 'development' : 'production');
 
+function extractLangcode(value) {
+  // Only configured language codes are accepted; anything else (including
+  // repeated or nested ?lang[]= values) falls back to the default language.
+  if (typeof value == 'string' && config.languages.indexOf(value) != -1) {
+    return value;
+  }
+
+  return config.fallbackLanguage;
+}
+
 function extractOptions(query) {
   const options = {
-    langcode: query.lang || config.fallbackLanguage,
+    langcode: extractLangcode(query.lang),
     limit: query.limit,
     skip: query.skip || 0,
     sort: stringToTerms(query.sort),
